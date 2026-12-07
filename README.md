@@ -40,9 +40,6 @@ Jamie runs a small language model on your own Mac through [llama.cpp](https://gi
 
 ## Demo
 
-See how Jamie keeps replies streaming while a background request runs on the same Mac.
-[Watch the 48-second scheduler demo](benchmarks/llama-cpp/results/apple-m2/jamie-inference-demo.mp4)
-
 ```text
 $ jamie agent --scope personal "Find Alex's email about meeting next week, check my calendar, and prepare a reply."
 
@@ -176,9 +173,20 @@ flowchart LR
 - **Audit.** Audit records hold argument digests instead of raw values.
 - **Confinement.** Workspace file tools cannot leave the workspace. Tools for the rest of the Mac stay in your home folder and never touch keychains, SSH keys, browser profiles, Messages, or Mail. macOS tools use fixed argument arrays with no shell.
 
-## Evaluations
+## Concurrent inference benchmark
 
-The [concurrent inference benchmark](benchmarks/llama-cpp/README.md) measures streaming replies while a second request processes a long prompt on Apple Silicon.
+On an Apple M2, each configuration ran six paired trials with Qwen3.5-2B. In the concurrent
+trial, a long background prompt started after the first chunk of the chat reply arrived.
+
+| Configuration | p95 streaming pause | p99 streaming pause | Median background completion |
+| --- | ---: | ---: | ---: |
+| Stock (2,048-token batch) | 129 ms | 6,747 ms | 13.37 s |
+| Tuned stock (128-token batch) | 580 ms | 657 ms | 14.30 s |
+| C++ patch (128-token prefill cap) | 591 ms | 661 ms | 13.37 s |
+
+[Reproduction instructions](benchmarks/llama-cpp/README.md) · [Raw measurements](benchmarks/llama-cpp/results/apple-m2/report.json)
+
+## Evaluations
 
 Recorded runs with reports, fixtures, and hashes are kept in [`evals/results/`](evals/results/):
 

@@ -5,9 +5,6 @@ streaming reply on its own and alongside a second request with a long synthetic 
 It submits the second request after the first text chunk arrives. Both requests use the
 same local model and fixed output lengths across profiles.
 
-The 48-second demo replays two measured trials and explains the scheduling change.
-[Watch the demo](results/apple-m2/jamie-inference-demo.mp4)
-
 ## Run the comparison
 
 From Jamie’s repository, activate the development environment and make sure the model
