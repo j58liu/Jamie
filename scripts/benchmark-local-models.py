@@ -3,18 +3,14 @@
 import argparse
 import json
 import math
-import socket
-import subprocess
 import tempfile
-import time
-from contextlib import contextmanager
 from pathlib import Path
 
-import httpx
 from pydantic import BaseModel, ConfigDict, Field
 
 from assistant.benchmark import capture_environment, run_benchmark
 from assistant.llm.llamacpp import LlamaCppBackend
+from assistant.llm.local_server import local_server
 from assistant.tools.scopes import ToolScope
 
 
@@ -62,40 +58,6 @@ class Profile(BaseModel):
         ]
 
 
-@contextmanager
-def test_server(arguments: list[str], port: int, log_path: Path):
-    """Never stop or reconfigure an existing model server."""
-    with socket.socket() as probe:
-        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        probe.bind(("127.0.0.1", port))
-    with log_path.open("w") as log:
-        process = subprocess.Popen(arguments, stdin=subprocess.DEVNULL, stdout=log, stderr=log)
-        try:
-            with httpx.Client(trust_env=False, timeout=1) as client:
-                deadline = time.monotonic() + 90
-                while True:
-                    if process.poll() is not None:
-                        raise RuntimeError(f"Test server exited; see {log_path}")
-                    try:
-                        response = client.get(f"http://127.0.0.1:{port}/health")
-                        if response.status_code == 200:
-                            break
-                    except httpx.HTTPError:
-                        pass
-                    if time.monotonic() >= deadline:
-                        raise RuntimeError(f"Test server did not become ready; see {log_path}")
-                    time.sleep(0.2)
-            yield
-        finally:
-            if process.poll() is None:
-                process.terminate()
-                try:
-                    process.wait(timeout=10)
-                except subprocess.TimeoutExpired:
-                    process.kill()
-                    process.wait(timeout=5)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--profiles", type=Path, default=Path("evals/inference_profiles.json"))
@@ -120,7 +82,7 @@ def main():
         for profile in profiles:
             print(f"Starting {profile.id}", flush=True)
             arguments = profile.arguments(options.port)
-            with test_server(arguments, options.port, Path(directory) / f"{profile.id}.log"):
+            with local_server(arguments, options.port, Path(directory) / f"{profile.id}.log"):
                 with LlamaCppBackend(f"http://127.0.0.1:{options.port}") as backend:
                     environment = capture_environment(
                         backend, {"max_tokens": profile.max_tokens, "temperature": 0.6}

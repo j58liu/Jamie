@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concurrent local inference</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; color: #152131; background: #f4f7fa;
+    margin: 0; padding: 24px; }
+  main { max-width: 800px; margin: auto; }
+  h1 { margin: 0; }
+  section { background: white; border: 1px solid #d7e0e9; border-radius: 10px;
+    padding: 16px 20px; margin-top: 16px; }
+  h2 { font-size: 17px; margin: 0 0 12px; }
+  ul { padding: 0; margin: 0; list-style: none; }
+  li { display: grid; grid-template-columns: 6em 1fr 6em; gap: 10px;
+    align-items: center; margin-top: 8px; }
+  strong { text-align: right; font-variant-numeric: tabular-nums; }
+  .track { background: #e5edf4; border-radius: 4px; overflow: hidden; }
+  .track span { display: block; height: 12px; background: #235a87; }
+</style>
+<main>
+<h1>Concurrent local inference</h1>
+<p>A short reply streams while a second request processes a long prompt.
+Lower times are better. Bar lengths are scaled independently for each metric.</p>
+<section><h2>95th-percentile pause between streamed chunks</h2><ul><li><span>stock</span><span class="track" aria-hidden="true"><span style="width:21.86%"></span></span><strong>129 ms</strong></li><li><span>tuned</span><span class="track" aria-hidden="true"><span style="width:98.02%"></span></span><strong>580 ms</strong></li><li><span>prefill-cap</span><span class="track" aria-hidden="true"><span style="width:100.00%"></span></span><strong>591 ms</strong></li></ul></section><section><h2>99th-percentile pause between streamed chunks</h2><ul><li><span>stock</span><span class="track" aria-hidden="true"><span style="width:100.00%"></span></span><strong>6,747 ms</strong></li><li><span>tuned</span><span class="track" aria-hidden="true"><span style="width:9.74%"></span></span><strong>657 ms</strong></li><li><span>prefill-cap</span><span class="track" aria-hidden="true"><span style="width:9.79%"></span></span><strong>661 ms</strong></li></ul></section><section><h2>Longest observed pause</h2><ul><li><span>stock</span><span class="track" aria-hidden="true"><span style="width:100.00%"></span></span><strong>7,837 ms</strong></li><li><span>tuned</span><span class="track" aria-hidden="true"><span style="width:12.29%"></span></span><strong>963 ms</strong></li><li><span>prefill-cap</span><span class="track" aria-hidden="true"><span style="width:10.69%"></span></span><strong>838 ms</strong></li></ul></section><section><h2>Median background completion time</h2><ul><li><span>stock</span><span class="track" aria-hidden="true"><span style="width:93.50%"></span></span><strong>13,369 ms</strong></li><li><span>tuned</span><span class="track" aria-hidden="true"><span style="width:100.00%"></span></span><strong>14,298 ms</strong></li><li><span>prefill-cap</span><span class="track" aria-hidden="true"><span style="width:93.52%"></span></span><strong>13,371 ms</strong></li></ul></section>
+</main>
+</html>

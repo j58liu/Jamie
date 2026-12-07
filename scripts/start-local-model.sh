@@ -12,6 +12,7 @@ usage() {
     '' \
     'Install llama.cpp and download the model once using the README setup steps.' \
     'Optional settings: JAMIE_CONTEXT_SIZE, JAMIE_CACHE_RAM_MIB, JAMIE_MODEL_REPO.' \
+    'To try the patched server, set JAMIE_LLAMA_SERVER and JAMIE_CONCURRENT_PREFILL_CAP.' \
     'This launcher does not download model files. Press Ctrl+C to stop the server.'
 }
 
@@ -20,6 +21,8 @@ if [[ $# -eq 1 && ( $1 == --help || $1 == -h ) ]]; then
   exit 0
 fi
 
+server=${JAMIE_LLAMA_SERVER:-llama-server}
+prefill_cap=${JAMIE_CONCURRENT_PREFILL_CAP:-}
 context_size=${JAMIE_CONTEXT_SIZE:-32768}
 cache_ram_mib=${JAMIE_CACHE_RAM_MIB:-512}
 model_repo=${JAMIE_MODEL_REPO:-unsloth/Qwen3.5-4B-GGUF:Q4_K_M}
@@ -46,7 +49,7 @@ if [[ $# -gt 1 || ( $# -eq 1 && $1 == -* ) ]]; then
   exit 2
 fi
 
-if ! command -v llama-server >/dev/null 2>&1; then
+if ! command -v "$server" >/dev/null 2>&1; then
   printf '%s\n' 'Error: llama-server is not installed or is not on PATH.' \
     'Install llama.cpp once with: brew install llama.cpp' >&2
   exit 1
@@ -68,7 +71,15 @@ else
     'If the cache is missing, follow the first-download steps in README.md or provide a local GGUF path.' >&2
 fi
 
-exec llama-server \
+if [[ -n $prefill_cap ]]; then
+  if [[ ! $prefill_cap =~ ^(0|[1-9][0-9]{0,8})$ ]]; then
+    printf 'Error: JAMIE_CONCURRENT_PREFILL_CAP must be a nonnegative integer up to 999999999.\n' >&2
+    exit 2
+  fi
+  model_args+=(--concurrent-prefill-cap "$prefill_cap")
+fi
+
+exec "$server" \
   "${model_args[@]}" --offline --no-mmproj \
   --host 127.0.0.1 --port 8080 \
   --gpu-layers all --flash-attn on \

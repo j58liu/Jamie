@@ -40,6 +40,9 @@ Jamie runs a small language model on your own Mac through [llama.cpp](https://gi
 
 ## Demo
 
+See how Jamie keeps replies streaming while a background request runs on the same Mac.
+[Watch the 48-second scheduler demo](benchmarks/llama-cpp/results/apple-m2/jamie-inference-demo.mp4)
+
 ```text
 $ jamie agent --scope personal "Find Alex's email about meeting next week, check my calendar, and prepare a reply."
 
@@ -174,6 +177,8 @@ flowchart LR
 - **Confinement.** Workspace file tools cannot leave the workspace. Tools for the rest of the Mac stay in your home folder and never touch keychains, SSH keys, browser profiles, Messages, or Mail. macOS tools use fixed argument arrays with no shell.
 
 ## Evaluations
+
+The [concurrent inference benchmark](benchmarks/llama-cpp/README.md) measures streaming replies while a second request processes a long prompt on Apple Silicon.
 
 Recorded runs with reports, fixtures, and hashes are kept in [`evals/results/`](evals/results/):
 
